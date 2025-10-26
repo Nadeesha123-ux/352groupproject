@@ -1,0 +1,25 @@
+@startuml
+|Customer|
+start
+:Open Reservation Page;
+:Select Table or Room;
+:Choose Date and Time / Check-in & Check-out;
+if (Available?) then (yes)
+  :Fill guest info;
+  :Click Book;
+  |Backend|
+  :Validate availability;
+  if (OK) then (yes)
+    :Create Reservation record;
+    :Return Confirmation;
+    |Customer|
+    :Show success notification;
+  else (no)
+    |Customer|
+    :Show error (not available);
+  endif
+else (no)
+  :Show unavailable message;
+endif
+stop
+@enduml

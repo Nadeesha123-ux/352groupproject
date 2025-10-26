@@ -1,0 +1,164 @@
+%% Mermaid class diagram for backend models
+%% Generated: 2025-10-04
+
+classDiagram
+  %% Entities
+  class User {
+    Long id
+    String username
+    String email
+    String password
+    String role
+    Long refId
+    String name
+    String phone
+    String staffId
+    String profileImage
+  }
+
+  class Customer {
+    Long id
+    String customerId
+    String name
+    String email
+    String phone
+    String address
+    String dob
+    String profileImage
+  }
+
+  class Staff {
+    Long id
+    String staffId
+    String name
+    String email
+    String phone
+    String address
+    String nic
+    String role
+    Double salary
+    String enrollDate
+    String resignDate
+    String profileImage
+  }
+
+  class MenuItem {
+    Long id
+    String name
+    String description
+    Double price
+    String image
+    String category
+    String ingredientsText
+    Boolean availability
+  }
+
+  class Order {
+    Long id
+    Integer quantity
+    String status
+    LocalDateTime orderTime
+    String tableNumber
+    String customerCode
+  }
+
+  class Reservation {
+    Long id
+    Long userId
+    String type
+    String tableNumber
+    String date
+    String time
+    int guests
+    String status
+  }
+
+  class TableEntity {
+    Long id
+    String tableNumber
+    String status
+    String customerCode
+    Integer seats
+    int capacity
+  }
+
+  class Room {
+    Long id
+    String name
+    int capacity
+    String status
+    String customerCode
+  }
+
+  class Event {
+    Long id
+    Integer userId
+    String eventCode
+    String customerCode
+    String packageName
+    String date
+    String time
+    Integer guests
+    String status
+    BigDecimal advance
+    BigDecimal remaining
+    BigDecimal total
+    String coordinatorStaffId
+  }
+
+  class EventPackage {
+    Long id
+    String name
+    String description
+    double price
+    int minGuests
+    int maxGuests
+    String image
+  }
+
+  class Payment {
+    Long id
+    double amount
+    String method
+    String status
+    String date
+    String orderRef
+  }
+
+  class ReceptionistActivity {
+    Long id
+    String type
+    String description
+    LocalDateTime timestamp
+    String tableOrRoom
+  }
+
+  class Feedback {
+    Long id
+    String customerName
+    String comments
+    int rating
+    String message
+    String customer
+    String date
+  }
+
+  %% Relationships (inferred from JPA mappings)
+  Order --> User : user (ManyToOne)
+  Order --> MenuItem : menuItem (ManyToOne)
+  Order --> Customer : customer (ManyToOne)
+
+  %% Reservation references userId but not a JPA relation in code
+  %% User.refId references Customer or Staff by role (polymorphic reference)
+
+  %% Other conceptual associations
+  Event --> EventPackage : packageName ~ package
+  Event --> Staff : coordinatorStaffId (may be null)
+  TableEntity --> Reservation : tableNumber (by value)
+  Room --> Reservation : room (by value)
+
+  %% Visual grouping
+  link User "../src/main/java/com/example/restaurant/model/User.java" "User entity"
+  link Order "../src/main/java/com/example/restaurant/model/Order.java" "Order entity"
+
+%% End of diagram

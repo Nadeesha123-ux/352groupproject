@@ -1,0 +1,22 @@
+@startuml
+|Customer|
+start
+:Open Cart / Menu;
+:Add items to cart;
+:Proceed to Checkout;
+:Enter Customer Code & Table Number;
+:Click Place Order;
+|Backend|
+ :Validate items & inventory;
+ if (valid) then (yes)
+   :Create Order record(s);
+   :Reserve table (if needed);
+   :Return success + orderId;
+   |Customer|
+   :Show confirmation & redirect to order status;
+ else (no)
+   |Customer|
+   :Show validation error (out of stock / invalid code);
+ endif
+stop
+@enduml

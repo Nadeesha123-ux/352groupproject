@@ -1,0 +1,216 @@
+@startuml
+' Restaurant app class diagram (backend model)
+' Generated: 2025-10-04
+skinparam classAttributeIconSize 0
+
+namespace model {
+
+class User {
+  +Long id
+  +String username
+  +String email
+  -String password
+  +String role
+  +Long refId
+  +String name
+  +String phone
+  +String staffId
+  +String profileImage
+
+  +authenticate(password: String): boolean
+  +changePassword(oldPwd: String, newPwd: String): boolean
+}
+
+class Customer {
+  +Long id
+  +String customerId
+  +String name
+  +String email
+  +String phone
+  +String address
+  +String dob
+  +String profileImage
+
+  +bookReservation(res: Reservation): Reservation
+  +cancelReservation(id: Long): boolean
+}
+
+class Staff {
+  +Long id
+  +String staffId
+  +String name
+  +String email
+  +String phone
+  +String address
+  +String nic
+  +String role
+  +Double salary
+  +String enrollDate
+  +String resignDate
+  +String profileImage
+
+  +assignToEvent(eventId: Long): boolean
+  +generateCustomerCode(): String
+}
+
+class MenuItem {
+  +Long id
+  +String name
+  +String description
+  +Double price
+  +String image
+  +String category
+  +String ingredientsText
+  +Boolean availability
+
+  +isAvailable(): boolean
+  +updateStock(qty: int): void
+}
+
+class Order {
+  +Long id
+  +Integer quantity
+  +String status
+  +LocalDateTime orderTime
+  +String tableNumber
+  +String customerCode
+
+  +addItem(menuItem: MenuItem, qty: int): void
+  +removeItem(menuItemId: Long): void
+  +calculateTotal(): double
+}
+
+class Reservation {
+  +Long id
+  +Long userId
+  +String type
+  +String tableNumber
+  +String date
+  +String time
+  +int guests
+  +String status
+
+  +confirm(): boolean
+  +cancel(): boolean
+}
+
+class TableEntity {
+  +Long id
+  +String tableNumber
+  +String status
+  +String customerCode
+  +Integer seats
+  +int capacity
+
+  +reserve(reservationId: Long): boolean
+}
+
+class Room {
+  +Long id
+  +String name
+  +int capacity
+  +String status
+  +String customerCode
+
+  +book(reservationId: Long): boolean
+}
+
+class Event {
+  +Long id
+  +Integer userId
+  +String eventCode
+  +String customerCode
+  +String packageName
+  +String date
+  +String time
+  +Integer guests
+  +String status
+  +BigDecimal advance
+  +BigDecimal remaining
+  +BigDecimal total
+  +String coordinatorStaffId
+
+  +schedule(): boolean
+  +confirm(): boolean
+  +addPayment(p: Payment): boolean
+}
+
+class EventPackage {
+  +Long id
+  +String name
+  +String description
+  +double price
+  +int minGuests
+  +int maxGuests
+  +String image
+
+  +applyToEvent(e: Event): void
+}
+
+class Payment {
+  +Long id
+  +double amount
+  +String method
+  +String status
+  +String date
+  +String orderRef
+
+  +process(): boolean
+}
+
+class ReceptionistActivity {
+  Long id
+  String type
+  String description
+  LocalDateTime timestamp
+  String tableOrRoom
+}
+
+class Feedback {
+  Long id
+  String customerName
+  String comments
+  int rating
+  String message
+  String customer
+  String date
+}
+
+}
+
+' Associations (based on JPA mappings)
+' Associations (based on JPA mappings and inferred FKs)
+
+' Order holds object references (@ManyToOne)
+model.Order "*" --> "1" model.User : user
+model.Order "*" --> "1" model.MenuItem : menuItem
+model.Order "*" --> "0..1" model.Customer : customer
+
+' MenuItem is referenced by many Orders
+model.MenuItem "1" <-- "*" model.Order : orderedIn
+
+' Events store coordinatorStaffId (string FK) — not enforced as object relation; represent as dashed association
+model.Event ..> model.Staff : coordinatorStaffId (0..1)
+
+' Reservation stores userId (primitive FK) — represent as dashed link to User
+model.Reservation ..> model.User : userId
+
+' Payment may reference an order by orderRef (string); represent as dashed association
+model.Payment ..> model.Order : orderRef
+
+' TableEntity and Room are resources that Reservations/Orders may reference by tableNumber
+model.Reservation ..> model.TableEntity : tableNumber
+model.Reservation ..> model.Room : tableNumber
+
+' User.refId references Customer or Staff depending on role (not enforced by JPA)
+model.User ..> model.Customer : refId (when role=customer)
+model.User ..> model.Staff : refId (when role=staff)
+
+' Inverse / convenience associations for readability
+model.User "1" <-- "*" model.Order : orders
+model.Customer "1" <-- "*" model.Order : orders
+
+' Event references EventPackage by packageName (string FK) - dashed
+model.Event ..> model.EventPackage : packageName
+
+@enduml

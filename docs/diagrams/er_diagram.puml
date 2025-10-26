@@ -1,0 +1,154 @@
+@startuml
+title Restaurant app ER diagram
+skinparam linetype ortho
+skinparam roundcorner 10
+
+' Entities and primary keys (inferred from JPA entities)
+entity "users" as users {
+  * id : BIGINT <<PK>>
+  --
+    username : VARCHAR
+    email : VARCHAR
+    password : VARCHAR
+    role : VARCHAR
+    ref_id : BIGINT
+    name : VARCHAR
+    phone : VARCHAR
+    staff_id : VARCHAR
+}
+
+entity "customer" as customer {
+  * id : BIGINT <<PK>>
+  --
+    customer_id : VARCHAR
+    name : VARCHAR
+    email : VARCHAR
+    phone : VARCHAR
+    address : VARCHAR
+    dob : DATE
+    profile_image : VARCHAR
+}
+
+entity "staff" as staff {
+  * id : BIGINT <<PK>>
+  --
+    staff_id : VARCHAR
+    name : VARCHAR
+    email : VARCHAR
+    phone : VARCHAR
+    role : VARCHAR
+    salary : DECIMAL
+    profile_image : VARCHAR
+}
+
+entity "menu" as menu {
+  * id : BIGINT <<PK>>
+  --
+    name : VARCHAR
+    description : TEXT
+    price : DECIMAL
+    image : VARCHAR
+    category : VARCHAR
+    ingredients_text : TEXT
+    availability : BOOLEAN
+}
+
+entity "orders" as orders {
+  * id : BIGINT <<PK>>
+  --
+    user_id : BIGINT <<FK users.id>>
+    menu_id : BIGINT <<FK menu.id>>
+    quantity : INT
+    status : VARCHAR
+    order_time : DATETIME
+    table_number : VARCHAR
+    customer_code : VARCHAR
+    customer_id : BIGINT <<FK customer.id>>
+}
+
+entity "reservations" as reservations {
+  * id : BIGINT <<PK>>
+  --
+    user_id : BIGINT
+    type : VARCHAR
+    table_number : VARCHAR
+    date : DATE
+    time : VARCHAR
+    guests : INT
+    status : VARCHAR
+}
+
+entity "tables" as tables {
+  * id : BIGINT <<PK>>
+  --
+    table_number : VARCHAR
+    status : VARCHAR
+    customer_code : VARCHAR
+    seats : INT
+}
+
+entity "room" as room {
+  * id : BIGINT <<PK>>
+  --
+    name : VARCHAR
+    capacity : INT
+    status : VARCHAR
+    customer_code : VARCHAR
+}
+
+entity "events" as events {
+  * id : BIGINT <<PK>>
+  --
+    user_id : INT
+    event_code : VARCHAR
+    customer_code : VARCHAR
+    package : VARCHAR
+    date : DATE
+    time : VARCHAR
+    guests : INT
+    status : VARCHAR
+    coordinator_staff_id : VARCHAR
+}
+
+entity "event_packages" as event_packages {
+  * id : BIGINT <<PK>>
+  --
+    name : VARCHAR
+    description : TEXT
+    price : DECIMAL
+    min_guests : INT
+    max_guests : INT
+    image : VARCHAR
+}
+
+entity "payments" as payments {
+  * id : BIGINT <<PK>>
+  --
+    amount : DECIMAL
+    method : VARCHAR
+    status : VARCHAR
+    date : DATETIME
+    order_ref : VARCHAR
+}
+
+' Relationships — use solid lines for object mapped FKs, dashed for primitive/string FKs
+users ||--o{ orders : "user_id"
+menu  ||--o{ orders : "menu_id"
+customer ||--o{ orders : "customer_id"
+
+events ..> staff : "coordinator_staff_id" <<stored as string>>
+events ..> event_packages : "package" <<stored as string>>
+reservations ..> users : "user_id" <<stored as primitive FK>>
+reservations ..> tables : "table_number" <<stored as primitive>>
+reservations ..> room : "table_number" <<stored as primitive>>
+payments ..> orders : "order_ref" <<stored as string>>
+
+users ..> customer : "ref_id (when role=customer)" <<polymorphic reference>>
+users ..> staff : "ref_id (when role=staff)" <<polymorphic reference>>
+
+note bottom
+  Solid crow's-foot links indicate JPA object relationships that exist in the code.
+  Dashed/primitive links indicate values stored as IDs/strings (no @ManyToOne mapping).
+end note
+
+@enduml
